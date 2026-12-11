@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 
 _generate_mvn_project() {
-  local MVN_TYPE=mvn
-  local ARGS=(
-  )
-  local MVN_DIR="${CODING}/JAVA/Maven"
+  local MVN_TYPE="${MVN_TYPE:-mvn}"
+  local JAVA_VERSION="${JAVA_VERSION:-17}"
+  local ARGS=()
+  local MVN_DIR="${MVN_DIR:-"${CODING}/JAVA/Maven"}"
 
   _update_versions() {
     ${MVN_TYPE} versions:use-latest-releases
   }
   _setup() {
-    export JAVA_HOME='/usr/lib/jvm/java-25-openjdk/'
+    export JAVA_HOME="/usr/lib/jvm/java-${JAVA_VERSION}-openjdk/"
 
     local ARTIFACT_ID="${1}"
     local GROUP_ID="${2:-"com.maxballard.java"}"
@@ -25,6 +25,7 @@ _generate_mvn_project() {
       archetypeVersion=1.0-SNAPSHOT
       artifactId="${ARTIFACT_ID}"
       groupId="${GROUP_ID}"
+      javaVersion="${JAVA_VERSION}"
       version=1.0.0
       interactiveMode=false
     )
@@ -52,10 +53,17 @@ _generate_mvn_project() {
   _handle_args() {
     while [[ "${#}" -gt 0 ]]; do
       case "${1,,}" in
-      c | clean) ARGS+=(clean) ;;
-      m | mvnw) MVN_TYPE='./mvnw' ;;& # catch spring but also allow explicit with `-w` SWAG!
-      x | exec) ${MVN_TYPE} "${ARGS[@]}" compile exec:java ;;
-      i | install) ${MVN_TYPE} "${ARGS[@]}" clean install ;;
+      h | help)
+        declare -f "${FUNCNAME[0]}" |
+          sed -E -e '/^\s+case\s+/,/[; ]esac[; ]/!d' |
+          shellharden --syntax ''
+        return
+        ;;
+      m | mvnw)     MVN_TYPE='./mvnw' ;;& # catch spring but also allow explicit with `-w` SWAG!
+      c | clean)    ARGS+=(clean) ;;
+      i | install)  ${MVN_TYPE} "${ARGS[@]}" clean install ;;
+      x | exec)     ${MVN_TYPE} "${ARGS[@]}" compile exec:java ;;
+      co | compile) ${MVN_TYPE} "${ARGS[@]}" compile ;;
       sp | spring)
         MVN_TYPE="./mvnw"
         _spring "${@:2}"
@@ -65,7 +73,11 @@ _generate_mvn_project() {
         _setup "${@:2}"
         return
         ;;
-      *) return ;; esac
+      *)
+        echo -e "${COLOR_ERROR}Command: '${1,,}' not found" >&2
+        return 1
+        ;;
+      esac
       shift 1
     done
   }
