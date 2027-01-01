@@ -8,30 +8,32 @@ _my_dmenu() {
   # shellcheck source=/dev/null
   source "${DM_SETTINGS}"
   # provides DMENU_OPTIONS && DMENU_OPTIONS_G
-  local DMENU_COMMAND='dmenu'
+  local DMENU_COMMAND='bemenu'
   local PROMPT=">"
   local RUN_WITH_SELECTION
   local LEFT_OVER_ARGS=()
   _j4_run() {
-    j4-dmenu-desktop --i3-ipc --dmenu="dmenu -p '${PROMPT}' ${DMENU_OPTIONS_G}"
+    # export BEMUNU_OPTS="-W 0.4 --tf '#f8f8f2' --tb '#6272a4' --fb '#282a36' --ff '#f8f8f2' --nb '#00000099' --nf '#AAAAAA' --hb '#44475a' --hf '#50fa7b' --sb '#44AA44' --sf '#000000' --scb '#282a36' --scf '#ff79c6' --fn 'Hack:style=Regular:pixelsize=12:antialias=true:autohint=true'"
+    j4-dmenu-desktop --i3-ipc --dmenu="bemenu -p '${PROMPT}'"
+    # bemenu #--dmenu="dmenu -p '${PROMPT}' ${DMENU_OPTIONS_G}"
   }
   _dm_run() {
     # shellcheck disable=SC2086
-    timeout --kill-after=50 50 "${DMENU_COMMAND}" -p "${PROMPT}" ${DMENU_OPTIONS} \
+    timeout --kill-after=50 50 "${DMENU_COMMAND}" -p "${PROMPT}" \
       < <(sed -e "s|$HOME|~|" /dev/stdin) |
       sed "s|\~|$HOME|"
   }
   _dm_input() {
     # shellcheck disable=SC2086
     if [[ "${1,,}" = "null" ]]; then
-      dmenu -p "${PROMPT}" ${DMENU_OPTIONS} </dev/null
-    else dmenu -p "${PROMPT}" ${DMENU_OPTIONS}; fi
+      bemenu -p "${PROMPT}" </dev/null
+    else bemenu -p "${PROMPT}"; fi
   }
   _handle_args() {
     while [[ "${#}" -gt 0 ]]; do
       case "${1,,}" in
       -run) DMENU_COMMAND="j4" ;;
-      -run-def) DMENU_COMMAND="dmenu_run" ;;
+      -run-def) DMENU_COMMAND="bemenu-run" ;;
       --run-with-command) RUN_WITH_SELECTION="${2}" && shift 1 ;;
       --run-with-xargs) RUN_WITH_SELECTION="xargs ${2}" && shift 1 ;;
       -input-null) DMENU_COMMAND="input-null" ;;

@@ -59,10 +59,12 @@ _generate_mvn_project() {
           shellharden --syntax ''
         return
         ;;
-      m | mvnw)     MVN_TYPE='./mvnw' ;;& # catch spring but also allow explicit with `-w` SWAG!
-      c | clean)    ARGS+=(clean) ;;
-      i | install)  ${MVN_TYPE} "${ARGS[@]}" clean install ;;
-      x | exec)     ${MVN_TYPE} "${ARGS[@]}" compile exec:java ;;
+      m  | mvnw)    MVN_TYPE='./mvnw' ;;
+      c  | clean)   ARGS+=(clean) ;;
+      i  | install) ${MVN_TYPE} "${ARGS[@]}" clean install ;;
+      x  | exec)    ${MVN_TYPE} "${ARGS[@]}" compile exec:java ;;
+      xx | execx)   ${MVN_TYPE} "${ARGS[@]}" compile exec:exec ;;
+      de | deps)    ${MVN_TYPE} "${ARGS[@]}" dependency:sources ;;
       co | compile) ${MVN_TYPE} "${ARGS[@]}" compile ;;
       sp | spring)
         MVN_TYPE="./mvnw"
